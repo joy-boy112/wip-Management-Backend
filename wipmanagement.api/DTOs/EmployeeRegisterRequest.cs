@@ -1,0 +1,32 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace wipmanagement.api.DTOs
+{
+    public class EmployeeRegisterRequest
+    {
+        [Required]
+        [MaxLength(20)]
+        public string EmployeeCode { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(100)]
+        public string Name { get; set; } = string.Empty;
+
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [MaxLength(100)]
+        public string Department { get; set; } = string.Empty;
+
+        [MaxLength(50)]
+        public string Role { get; set; } = string.Empty;
+
+        [MaxLength(20)]
+        public string Shift { get; set; } = string.Empty;
+
+        [Required]
+        [MinLength(6)]
+        public string Password { get; set; } = string.Empty;
+    }
+}
