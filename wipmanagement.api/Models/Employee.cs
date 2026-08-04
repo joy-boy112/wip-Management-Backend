@@ -32,6 +32,9 @@ namespace wipmanagement.api.Models
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+        // Access Permissions stored as comma-separated string (e.g., "Dashboard,Inventory,Reports")
+        public string Access { get; set; } = string.Empty;  // Comma-separated access permissions
+
         // Navigation
         public ICollection<AuditHistory> AuditHistories { get; set; } = new List<AuditHistory>();
 

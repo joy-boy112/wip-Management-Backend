@@ -8,5 +8,6 @@ namespace wipmanagement.api.Interfaces.Repositories
         void Update(T entity);
         void Remove(T entity);
         Task SaveChangesAsync();
+        Task<int> SaveChangesWithResultAsync();
     }
 }

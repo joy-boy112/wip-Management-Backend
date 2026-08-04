@@ -30,5 +30,8 @@ namespace wipmanagement.api.DTOs
         // Optional: if provided, update password
         [MinLength(6)]
         public string? Password { get; set; }
+
+        // Optional: Access permissions (comma-separated string)
+        public string? Access { get; set; }
     }
 }

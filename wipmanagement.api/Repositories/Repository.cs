@@ -44,5 +44,10 @@ namespace wipmanagement.api.Repositories
         {
             await _context.SaveChangesAsync();
         }
+
+        public async Task<int> SaveChangesWithResultAsync()
+        {
+            return await _context.SaveChangesAsync();
+        }
     }
 }

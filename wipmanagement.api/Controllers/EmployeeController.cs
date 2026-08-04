@@ -34,11 +34,12 @@ namespace wipmanagement.api.Controllers
             }
         }
 
-        [HttpPut("{id}")]
+        [HttpPut("{employeeCode}")]
         [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Update(int id, [FromBody] DTOs.EmployeeUpdateDto dto)
+        public async Task<IActionResult> Update(string employeeCode, [FromBody] DTOs.EmployeeUpdateDto dto)
         {
-            if (id != dto.EmployeeId) return BadRequest();
+            if (string.IsNullOrEmpty(employeeCode) || employeeCode != dto.EmployeeCode)
+                return BadRequest(new { message = "Employee code mismatch" });
             try
             {
                 var res = await _employeeService.UpdateAsync(dto);
@@ -50,13 +51,68 @@ namespace wipmanagement.api.Controllers
             }
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("{employeeCode}")]
         [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(string employeeCode)
         {
-            var ok = await _employeeService.SoftDeleteAsync(id);
-            if (!ok) return NotFound();
-            return NoContent();
+            var employee = await _employeeService.GetByCodeAsync(employeeCode);
+            if (employee == null) return NotFound(new { message = "Employee not found" });
+
+            var ok = await _employeeService.SoftDeleteAsync(employee.EmployeeId);
+            if (!ok) return StatusCode(500, new { message = "Failed to delete employee" });
+            return Ok(new { message = "Employee deleted successfully" });
+        }
+
+        [HttpPut("{employeeCode}/access")]
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UpdateAccess(string employeeCode, [FromBody] EmployeeAccessDto accessDto)
+        {
+            if (string.IsNullOrEmpty(employeeCode))
+                return BadRequest(new { message = "Employee code is required" });
+
+            if (accessDto == null)
+                return BadRequest(new { message = "Access data is required" });
+
+            try
+            {
+                var result = await _employeeService.UpdateAccessAsync(employeeCode, accessDto);
+
+                // If result is null, employee was not found
+                if (result == null)
+                    return NotFound(new { message = "Employee not found" });
+
+                return Ok(new { message = "Access updated successfully", data = result });
+            }
+            catch (InvalidOperationException ex)
+            {
+                // If SaveChanges failed, return 500
+                return StatusCode(500, new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpGet("{employeeCode}/access")]
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetAccess(string employeeCode)
+        {
+            if (string.IsNullOrEmpty(employeeCode))
+                return BadRequest(new { message = "Employee code is required" });
+
+            try
+            {
+                var result = await _employeeService.GetAccessAsync(employeeCode);
+                if (result == null)
+                    return NotFound(new { message = "Employee not found" });
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
         [HttpPost]
@@ -85,3 +141,4 @@ namespace wipmanagement.api.Controllers
         }
     }
 }
+

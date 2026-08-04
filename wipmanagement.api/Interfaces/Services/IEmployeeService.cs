@@ -11,5 +11,7 @@ namespace wipmanagement.api.Interfaces.Services
         Task<EmployeeResponse> RegisterAsync(DTOs.EmployeeRegisterRequest request);
         Task<EmployeeResponse> UpdateAsync(DTOs.EmployeeUpdateDto dto);
         Task<bool> SoftDeleteAsync(int id);
+        Task<EmployeeAccessDto?> GetAccessAsync(string employeeCode);
+        Task<EmployeeResponse?> UpdateAccessAsync(string employeeCode, EmployeeAccessDto accessDto);
     }
 }
